@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KTX Fire Intro Sound</title>
+    <style>
+        /* (前面的 CSS 都一樣，這裡省略重複部分，只列出新增的) */
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #000; font-family: 'Segoe UI', sans-serif; }
+        #bg-video { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: 0; }
+        .video-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; background-color: rgba(0, 0, 0, 0.25); }
+        .content { position: absolute; top: 65%; left: 50%; transform: translate(-50%, -50%); text-align: center; z-index: 10; width: 100%; opacity: 0; animation: fadeIn 2s ease-in forwards; animation-delay: 3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translate(-50%, -40%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+        .btn-history { display: inline-block; padding: 14px 40px; font-size: 18px; font-weight: 600; color: rgba(255, 255, 255, 0.9); border: 1px solid rgba(255, 255, 255, 0.4); text-decoration: none; text-transform: uppercase; letter-spacing: 3px; background-color: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px); border-radius: 2px; transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); cursor: pointer; }
+        .btn-history:hover { background-color: rgba(200, 50, 0, 0.8); border-color: rgba(255, 100, 50, 1); color: #fff; box-shadow: 0 0 30px rgba(255, 60, 0, 0.5); transform: translateY(-2px) scale(1.02); }
+
+        /* === 新增：聲音開關按鈕樣式 === */
+        #sound-toggle {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 20; /* 確保在最上層 */
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: sans-serif;
+            transition: all 0.3s;
+            user-select: none; /* 防止文字被選取 */
+        }
+        #sound-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <video autoplay muted playsinline id="bg-video">
+        <source src="fire.mp4" type="video/mp4">
+    </video>
+
+    <div class="video-overlay"></div>
+
+    <div class="content">
+    //    <a href="#" class="btn-history">View History</a>
+    </div>
+
+    <div id="sound-toggle">🔇 Sound Off</div>
+
+    <script>
+        const video = document.getElementById('bg-video');
+        const soundBtn = document.getElementById('sound-toggle');
+        const loopStartSeconds = 0.0; 
+
+        // 循環播放邏輯
+        video.addEventListener('timeupdate', function() {
+            if (this.currentTime > this.duration - 0.5) {
+                this.currentTime = loopStartSeconds; 
+                this.play(); 
+            }
+        });
+
+        // === 新增：聲音切換邏輯 ===
+        soundBtn.addEventListener('click', function() {
+            if (video.muted) {
+                // 如果目前是靜音 -> 打開聲音
+                video.muted = false;
+                soundBtn.innerHTML = "🔊 Sound On"; // 改變按鈕文字
+                soundBtn.style.borderColor = "rgba(255, 100, 50, 1)"; // 讓框框變橘色提示開啟
+            } else {
+                // 如果目前有聲音 -> 關閉聲音
+                video.muted = true;
+                soundBtn.innerHTML = "🔇 Sound Off";
+                soundBtn.style.borderColor = "rgba(255, 255, 255, 0.3)";
+            }
+        });
+    </script>
+
+</body>
+</html>
